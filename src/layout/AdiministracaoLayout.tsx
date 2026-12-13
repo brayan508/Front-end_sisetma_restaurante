@@ -1,10 +1,11 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router";
 import {
   LayoutDashboard,
   UtensilsCrossed,
   Layers,
   Receipt,
+  Banknote,
   UserPlus,
   Settings,
   LogOut,
@@ -14,11 +15,12 @@ import {
 const links = [
   { to: "/admin", label: "Painel", icon: LayoutDashboard, end: true },
   { to: "/admin/pedidos", label: "Pedidos", icon: Receipt },
+  { to: "/admin/caixa", label: "Caixa", icon: Banknote },
   { to: "/admin/produtosEcategorias", label: "Produtos e Categorias", icon: UtensilsCrossed },
   { to: "/admin/mesas", label: "Mesas", icon: Armchair },
   { to: "/admin/estoque", label: "Estoque", icon: Layers },
-  { to: "/admin/funcionarios", label: "Funcionários", icon: UserPlus },
-  { to: "/admin/configuracoes", label: "Configurações", icon: Settings },
+  { to: "/admin/funcionarios", label: "FuncionÃ¡rios", icon: UserPlus },
+  { to: "/admin/configuracoes", label: "ConfiguraÃ§Ãµes", icon: Settings },
 ];
 
 function getUser(): { name?: string; email?: string } | null {
@@ -48,7 +50,7 @@ export const AdminLayout = () => {
 
   return (
     <div className="min-h-dvh bg-gray-100 lg:flex">
-      {/* Fundo escuro quando a gaveta está aberta (celular) */}
+      {/* Fundo escuro quando a gaveta estÃ¡ aberta (celular) */}
       {open && (
         <div
           className="fixed inset-0 z-30 bg-black/50 lg:hidden"
@@ -63,7 +65,7 @@ export const AdminLayout = () => {
         }`}
       >
         <div className="border-b border-white/10 px-5 py-5">
-          <p className="text-lg font-bold">Meu Cardápio</p>
+          <p className="text-lg font-bold">Meu Cardapio</p>
           <p className="truncate text-xs text-slate-400">
             {user?.name ?? "Administrador"}
           </p>
@@ -101,18 +103,18 @@ export const AdminLayout = () => {
         </div>
       </aside>
 
-      {/* Área de conteúdo */}
+      {/* Ãrea de conteÃºdo */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Topo (só aparece no celular) */}
+        {/* Topo (sÃ³ aparece no celular) */}
         <header className="flex h-14 items-center gap-3 bg-white px-4 shadow-sm lg:hidden">
           <button
             onClick={() => setOpen(true)}
             aria-label="Abrir menu"
             className="rounded-lg p-2 text-xl hover:bg-gray-100"
           >
-            ☰
+            â˜°
           </button>
-          <span className="font-semibold text-gray-900">Meu Cardápio</span>
+          <span className="font-semibold text-gray-900">Meu CardÃ¡pio</span>
         </header>
 
         <main className="flex-1 p-4 sm:p-6">
@@ -124,3 +126,4 @@ export const AdminLayout = () => {
 };
 
 export default AdminLayout;
+

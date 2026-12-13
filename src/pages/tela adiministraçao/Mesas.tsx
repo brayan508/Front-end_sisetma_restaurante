@@ -56,8 +56,13 @@ const Mesas = () => {
   // Endereço que o QR abre quando o cliente escaneia.
   // Ajuste para a rota real do cardápio público.
   function urlDaMesa(mesa: Mesa) {
-  return `http://192.168.1.3:5173/cardapio/mesa/${mesa.token}`;
-}
+    const hostLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+    const origemPublica = hostLocal
+      ? `${window.location.protocol}//192.168.1.3:5173`
+      : window.location.origin;
+
+    return `${origemPublica}/cardapio/mesa/${encodeURIComponent(mesa.token)}`;
+  }
 //trocar o gerador de qr
 //${window.location.origin}
   function baixarQr() {

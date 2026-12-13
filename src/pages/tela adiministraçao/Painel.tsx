@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { Users, Receipt, UtensilsCrossed, Armchair } from "lucide-react";
+import { Users, UtensilsCrossed, Armchair } from "lucide-react";
 import CardsBasico from "../../components/CardsBasico";
 
 const API = "http://localhost:3000/api";

@@ -17,42 +17,52 @@ const CarrinhoModal = ({ open, onClose, aoSessaoInvalida }: Props) => {
   const { itens, totalCentavos, adicionar, diminuir, remover, limpar } =
     useCarrinho();
   const [enviando, setEnviando] = useState(false);
+  const [nomeCliente, setNomeCliente] = useState("");
 
   async function finalizar() {
-    if (enviando) return;
-
-    try {
-      setEnviando(true);
-
-      const response = await fetch(`${API}/pedidos`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          itens: itens.map((i) => ({
-            produtoId: i.id,
-            quantidade: i.quantidade,
-          })),
-        }),
-      });
-
-      if (response.status === 201) {
-        limpar();
-        onClose();
-        alert("Pedido enviado! Já estamos preparando.");
-      } else if (response.status === 401 || response.status === 403) {
-  onClose();
-  aoSessaoInvalida(); // reconsulta o estado e abre o modal certo
-} else {
-        const erro = await response.json().catch(() => null);
-        alert(erro?.error ?? "Não foi possível enviar o pedido.");
-      }
-    } catch {
-      alert("Não foi possível conectar ao servidor.");
-    } finally {
-      setEnviando(false);
-    }
+  if (enviando) return;
+  if (!nomeCliente.trim()) {
+    alert("Informe seu nome para enviar o pedido.");
+    return;
   }
+
+  try {
+    setEnviando(true);
+
+    const response = await fetch(`${API}/pedidos`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({
+        nomeCliente: nomeCliente.trim(),
+        itens: itens.map((i) => ({
+          produtoId: i.id,
+          quantidade: i.quantidade,
+        })),
+      }),
+    });
+
+    if (response.status === 201) {
+      limpar();
+      onClose();
+      alert("Pedido enviado! Você ainda pode adicionar mais itens e enviar outro pedido.");
+
+    } else if (response.status === 401 || response.status === 403) {
+      onClose();
+      aoSessaoInvalida();
+
+    } else {
+      const erro = await response.json().catch(() => null);
+      alert(erro?.error ?? "Não foi possível enviar o pedido.");
+    }
+
+  } catch {
+    alert("Não foi possível conectar ao servidor.");
+  } finally {
+    setEnviando(false);
+  }
+}
+  
 
   return (
     <Modal open={open} onClose={onClose} title="Seu carrinho">
@@ -121,10 +131,26 @@ const CarrinhoModal = ({ open, onClose, aoSessaoInvalida }: Props) => {
             </span>
           </div>
 
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="nome-cliente" className="text-sm font-semibold text-gray-700">
+              Seu nome
+            </label>
+            <input
+              id="nome-cliente"
+              type="text"
+              autoComplete="name"
+              maxLength={80}
+              placeholder="Como podemos te chamar?"
+              value={nomeCliente}
+              onChange={(event) => setNomeCliente(event.target.value)}
+              className="h-11 rounded-lg border border-gray-300 px-3 text-base outline-none transition focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/20"
+            />
+          </div>
+
           <button
             type="button"
             onClick={finalizar}
-            disabled={enviando}
+            disabled={enviando || !nomeCliente.trim()}
             className="h-12 rounded-lg bg-indigo-600 text-base font-semibold text-white transition active:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-70"
           >
             {enviando ? "Enviando..." : "Finalizar pedido"}
