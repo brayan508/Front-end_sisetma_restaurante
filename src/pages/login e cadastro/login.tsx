@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { API } from "../../api";
 import { Link, useNavigate } from "react-router";
 
 const Login = () => {
@@ -19,7 +20,7 @@ const Login = () => {
     try {
       setLoading(true);
 
-      const response = await fetch("http://localhost:3000/api/login", {
+      const response = await fetch(`${API}/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include", // para enviar cookies

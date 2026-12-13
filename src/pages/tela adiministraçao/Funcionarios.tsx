@@ -3,6 +3,7 @@ import { Users, UserPlus } from "lucide-react";
 import CardsBasico from "../../components/CardsBasico";
 import Modal from "../../components/ModalBasico";
 import Paginacao from "../../components/Paginacao";
+import { API } from "../../api";
 
 type Funcionario = {
   id: number;
@@ -36,7 +37,7 @@ const Funcionarios = () => {
 
   async function carregarFuncionarios() {
     try {
-      const response = await fetch("http://localhost:3000/api/funcionarios", {
+      const response = await fetch(`${API}/funcionarios`, {
         credentials: "include",
       });
       if (response.ok) {
@@ -76,7 +77,7 @@ const Funcionarios = () => {
     try {
       setLoading(true);
 
-      const response = await fetch("http://localhost:3000/api/funcionarios", {
+      const response = await fetch(`${API}/funcionarios`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { API } from "../../api";
 import { Link, useNavigate } from "react-router";
 
 const inputClass =
@@ -40,7 +41,7 @@ export const Cadastro = () => {
     try {
       setLoading(true);
 
-      const response = await fetch("http://localhost:3000/api/register", {
+      const response = await fetch(`${API}/register`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

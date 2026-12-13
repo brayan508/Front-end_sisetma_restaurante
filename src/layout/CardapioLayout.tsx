@@ -7,6 +7,7 @@ import { CarrinhoProvider, useCarrinho } from "../contexts/CarrinhoContext";
 import CarrinhoModal from "../components/CarrinhoModal";
 import Modal from "../components/ModalBasico";
 import LeitorQr from "../components/LeitorQr";
+import { API } from "../api";
 
 type PedidoCliente = {
   id: number;
@@ -16,8 +17,6 @@ type PedidoCliente = {
   criadoEm: string;
   itens: { nome: string; precoCentavos: number; quantidade: number }[];
 };
-
-const API = `http://${window.location.hostname}:3000/api`;
 
 const formatarPreco = (centavos: number) =>
   (centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });

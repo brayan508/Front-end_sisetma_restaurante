@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router";
-
-const API = `http://${window.location.hostname}:3000/api`;
+import { API } from "../../api";
 
 const EntrarNaMesa = () => {
   const { token } = useParams();

@@ -2,8 +2,7 @@ import { useState } from "react";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import Modal from "./ModalBasico";
 import { useCarrinho } from "../contexts/CarrinhoContext";
-
-const API = `http://${window.location.hostname}:3000/api`;
+import { API } from "../api";
 
 const formatarPreco = (centavos: number) =>
   (centavos / 100).toLocaleString("pt-BR", {

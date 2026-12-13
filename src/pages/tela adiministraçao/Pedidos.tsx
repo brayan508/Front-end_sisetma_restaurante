@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Check, Clock3, ReceiptText, RefreshCw, Utensils } from "lucide-react";
 import CardsBasico from "../../components/CardsBasico";
+import { API } from "../../api";
 
 type ItemPedido = {
   nome: string;
@@ -18,8 +19,6 @@ type Pedido = {
   criadoEm: string;
   itens: ItemPedido[];
 };
-
-const API = `http://${window.location.hostname}:3000/api`;
 
 const formatarPreco = (centavos: number) =>
   (centavos / 100).toLocaleString("pt-BR", {

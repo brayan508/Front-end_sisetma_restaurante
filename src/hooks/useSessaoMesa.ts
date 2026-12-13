@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-
-const API = `http://${window.location.hostname}:3000/api`;
+import { API } from "../api";
 
 export type EstadoSessao =
   | "carregando"

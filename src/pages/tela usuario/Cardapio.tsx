@@ -3,6 +3,7 @@ import { Camera, Clock, MapPin, Plus, QrCode } from "lucide-react";
 import Modal from "../../components/ModalBasico";
 import LeitorQr from "../../components/LeitorQr";
 import { useCarrinho } from "../../contexts/CarrinhoContext";
+import { API } from "../../api";
 
 type Produto = {
   id: number;
@@ -18,8 +19,6 @@ type Categoria = {
 };
 
 // Usa o mesmo host de onde o front foi aberto (funciona no PC e no celular)
-const API = `http://${window.location.hostname}:3000/api`;
-
 const formatarPreco = (centavos: number) =>
   (centavos / 100).toLocaleString("pt-BR", {
     style: "currency",

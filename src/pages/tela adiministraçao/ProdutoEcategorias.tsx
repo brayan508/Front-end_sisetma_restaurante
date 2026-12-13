@@ -3,6 +3,7 @@ import { UtensilsCrossed, Layers, Plus } from "lucide-react";
 import CardsBasico from "../../components/CardsBasico";
 import Modal from "../../components/ModalBasico";
 import Paginacao from "../../components/Paginacao";
+import { API } from "../../api";
 
 type Categoria = { id: number; nome: string };
 
@@ -19,7 +20,6 @@ type Produto = {
 type Aba = "produtos" | "categorias";
 
 const PAGE_SIZE = 5;
-const API = "http://localhost:3000/api";
 
 const inputClass =
   "h-11 w-full rounded-lg border border-gray-300 px-3 text-base outline-none transition focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/20";

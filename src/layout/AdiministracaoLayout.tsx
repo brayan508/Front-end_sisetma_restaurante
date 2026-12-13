@@ -11,6 +11,7 @@ import {
   LogOut,
   Armchair,
 } from "lucide-react";
+import { API } from "../api";
 
 const links = [
   { to: "/admin", label: "Painel", icon: LayoutDashboard, end: true },
@@ -38,7 +39,7 @@ export const AdminLayout = () => {
 
   async function handleLogout() {
     try {
-      await fetch("http://localhost:3000/api/logout", {
+      await fetch(`${API}/logout`, {
         method: "POST",
         credentials: "include",
       });

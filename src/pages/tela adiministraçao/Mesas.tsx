@@ -4,6 +4,7 @@ import { QRCodeCanvas } from "qrcode.react";
 import CardsBasico from "../../components/CardsBasico";
 import Modal from "../../components/ModalBasico";
 import Paginacao from "../../components/Paginacao";
+import { API } from "../../api";
 
 type Mesa = {
   id: number;
@@ -30,7 +31,7 @@ const Mesas = () => {
 
   async function carregarMesas() {
     try {
-      const response = await fetch("http://localhost:3000/api/mesas", {
+      const response = await fetch(`${API}/mesas`, {
         credentials: "include",
       });
       if (response.ok) {
@@ -125,7 +126,7 @@ const Mesas = () => {
     try {
       setLoading(true);
 
-      const response = await fetch("http://localhost:3000/api/mesas", {
+      const response = await fetch(`${API}/mesas`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
