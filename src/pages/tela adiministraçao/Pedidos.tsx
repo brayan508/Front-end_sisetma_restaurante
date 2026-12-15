@@ -1,96 +1,19 @@
-import { useCallback, useEffect, useState } from "react";
 import { Check, Clock3, ReceiptText, RefreshCw, Utensils } from "lucide-react";
 import CardsBasico from "../../components/CardsBasico";
-import { API } from "../../api";
-
-type ItemPedido = {
-  nome: string;
-  precoCentavos: number;
-  quantidade: number;
-};
-
-type Pedido = {
-  id: number;
-  nomeCliente: string | null;
-  sessaoId: number;
-  status: "pendente" | "preparando" | "pronto" | "entregue" | "cancelado";
-  totalCentavos: number;
-  mesa: number | null;
-  criadoEm: string;
-  itens: ItemPedido[];
-};
-
-const formatarPreco = (centavos: number) =>
-  (centavos / 100).toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  });
-
-const statusLabel: Record<Pedido["status"], string> = {
-  pendente: "Pendente",
-  preparando: "Preparando",
-  pronto: "Pronto",
-  entregue: "Entregue",
-  cancelado: "Cancelado",
-};
-
-const statusClass: Record<Pedido["status"], string> = {
-  pendente: "bg-amber-50 text-amber-700",
-  preparando: "bg-indigo-50 text-indigo-700",
-  pronto: "bg-green-50 text-green-700",
-  entregue: "bg-gray-100 text-gray-600",
-  cancelado: "bg-red-50 text-red-700",
-};
+import { usePedidos } from "../../controller/pedidos.controller";
+import {
+  formatarDataHora,
+  formatarPreco,
+  podeEncerrar,
+  statusClass,
+  statusLabel,
+} from "../../utils/pedidos.utils";
 
 const Pedidos = () => {
-  const [pedidos, setPedidos] = useState<Pedido[]>([]);
-  const [carregando, setCarregando] = useState(true);
-  const [erro, setErro] = useState("");
-  const [encerrandoId, setEncerrandoId] = useState<number | null>(null);
-
-  const carregarPedidos = useCallback(async () => {
-    setErro("");
-    try {
-      const response = await fetch(`${API}/pedidos`, { credentials: "include" });
-      if (!response.ok) throw new Error("Não foi possível carregar os pedidos.");
-      setPedidos(await response.json());
-    } catch (error) {
-      setErro(error instanceof Error ? error.message : "Erro ao carregar os pedidos.");
-    } finally {
-      setCarregando(false);
-    }
-  }, []);
-
-  async function encerrarPedido(pedidoId: number) {
-    setEncerrandoId(pedidoId);
-    setErro("");
-    try {
-      const response = await fetch(`${API}/pedidos/${pedidoId}/encerrar`, {
-        method: "POST",
-        credentials: "include",
-      });
-      if (!response.ok) {
-        const resultado = await response.json().catch(() => null);
-        throw new Error(resultado?.error ?? "Não foi possível encerrar o pedido.");
-      }
-      setPedidos((atuais) => atuais.map((pedido) =>
-        pedido.id === pedidoId ? { ...pedido, status: "entregue" } : pedido,
-      ));
-    } catch (error) {
-      setErro(error instanceof Error ? error.message : "Erro ao encerrar o pedido.");
-    } finally {
-      setEncerrandoId(null);
-    }
-  }
-
-  useEffect(() => {
-    carregarPedidos();
-    const intervalo = window.setInterval(carregarPedidos, 10000);
-    return () => window.clearInterval(intervalo);
-  }, [carregarPedidos]);
-
-  const pedidosAbertos = pedidos.filter((pedido) => pedido.status !== "entregue");
-  const pendentes = pedidosAbertos.filter((pedido) => pedido.status === "pendente").length;
+  const {
+    pedidosAbertos, pendentes, carregando, erro,
+    encerrandoId, carregarPedidos, encerrarPedido,
+  } = usePedidos();
 
   return (
     <div>
@@ -145,10 +68,7 @@ const Pedidos = () => {
                       Mesa {pedido.mesa ?? "—"} · Pedido #{pedido.id}
                     </p>
                     <p className="mt-1 text-xs text-gray-400">
-                      {new Date(pedido.criadoEm).toLocaleString("pt-BR", {
-                        dateStyle: "short",
-                        timeStyle: "short",
-                      })}
+                      {formatarDataHora(pedido.criadoEm)}
                     </p>
                   </div>
                 </div>
@@ -171,7 +91,7 @@ const Pedidos = () => {
                 <span className="text-lg font-bold text-indigo-600">{formatarPreco(pedido.totalCentavos)}</span>
               </div>
 
-              {pedido.status !== "entregue" && pedido.status !== "cancelado" && (
+              {podeEncerrar(pedido.status) && (
                 <button
                   type="button"
                   onClick={() => encerrarPedido(pedido.id)}

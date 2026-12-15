@@ -1,19 +1,23 @@
 import { useState, type FormEvent } from "react";
 import { API } from "../../api";
 import { Link, useNavigate } from "react-router";
+import Modal from "../../components/ModalBasico";
+import { useAviso } from "../../components/AvisoContext";
 
 const Login = () => {
+  const { avisar } = useAviso();
   const navigate = useNavigate();
 
   const [emailoucnpj, setEmailOuCnpj] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [avisoOpen, setAvisoOpen] = useState(true); 
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!emailoucnpj || !password) {
-      alert("Por favor, preencha todos os campos obrigatórios.");
+      await avisar("Por favor, preencha todos os campos obrigatórios.", "Atenção");
       return;
     }
 
@@ -37,18 +41,18 @@ const Login = () => {
 }
         case 400: {
           const errorData = await response.json();
-          alert(errorData.error ?? "Dados inválidos.");
+          await avisar(errorData.error ?? "Dados inválidos.", "Erro");
           break;
         }
         case 401:
-          alert("Credenciais inválidas. Verifique seu e-mail e senha.");
+          await avisar("Credenciais inválidas. Verifique seu e-mail e senha.", "Erro");
           break;
         default:
-          alert("Ocorreu um erro inesperado. Tente novamente mais tarde.");
+          await avisar("Ocorreu um erro inesperado. Tente novamente mais tarde.", "Erro");
       }
     } catch (error) {
       console.error("Erro ao fazer login:", error);
-      alert("Não foi possível conectar ao servidor. Tente novamente.");
+      await avisar("Não foi possível conectar ao servidor. Tente novamente.", "Erro");
     } finally {
       setLoading(false);
     }
@@ -56,6 +60,26 @@ const Login = () => {
 
   return (
     <div className="flex min-h-dvh items-center justify-center bg-gradient-to-br from-slate-900 to-blue-800 px-4 py-6 sm:p-6">
+
+      <Modal
+        open={avisoOpen}
+        onClose={() => setAvisoOpen(false)}
+        title="Sistema em desenvolvimento"
+      >
+        <p className="text-sm text-gray-600">
+          Esta plataforma ainda está em desenvolvimento. Algumas funcionalidades
+          podem estar indisponíveis ou apresentar instabilidades.
+        </p>
+
+        <button
+          type="button"
+          onClick={() => setAvisoOpen(false)}
+          className="mt-5 h-11 w-full rounded-lg bg-indigo-600 text-sm font-semibold text-white transition hover:bg-indigo-700 active:bg-indigo-800"
+        >
+          Entendi
+        </button>
+      </Modal>
+
   <form
     onSubmit={handleSubmit}
     className="flex w-full max-w-sm flex-col rounded-xl bg-white p-5 shadow-2xl sm:p-8"

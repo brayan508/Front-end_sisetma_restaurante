@@ -4,6 +4,7 @@ import Modal from "../../components/ModalBasico";
 import LeitorQr from "../../components/LeitorQr";
 import { useCarrinho } from "../../contexts/CarrinhoContext";
 import { API } from "../../api";
+import { useAviso } from "../../components/AvisoContext";
 
 type Produto = {
   id: number;
@@ -26,6 +27,7 @@ const formatarPreco = (centavos: number) =>
   });
 
 const Cardapio = () => {
+  const { avisar } = useAviso();
   const { adicionar } = useCarrinho();
 
   const [nomeLoja, setNomeLoja] = useState("");
@@ -36,7 +38,7 @@ const Cardapio = () => {
   const [lendo, setLendo] = useState(false);
 
   // useCallback evita que a câmera reinicie a cada render
-  const aoLerQr = useCallback((texto: string) => {
+  const aoLerQr = useCallback(async (texto: string) => {
     try {
       const url = new URL(texto);
       // só aceita links do próprio site, no formato /cardapio/mesa/:token
@@ -50,9 +52,9 @@ const Cardapio = () => {
     } catch {
       // texto que não é URL
     }
-    alert("Esse QR code não é de uma mesa deste cardápio.");
+    await avisar("Esse QR code não é de uma mesa deste cardápio.", "Atenção");
     setLendo(false);
-  }, []);
+  }, [avisar]);
 
   useEffect(() => {
     async function carregar() {
@@ -83,7 +85,7 @@ const Cardapio = () => {
     }
 
     carregar();
-  }, []);
+  }, [avisar]);
 
   return (
     <div className="px-4 pb-10">

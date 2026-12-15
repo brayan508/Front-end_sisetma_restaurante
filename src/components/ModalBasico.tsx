@@ -6,9 +6,10 @@ type ModalProps = {
   onClose: () => void;
   title: string;
   children: ReactNode;
+  className?: string;
 };
 
-const Modal = ({ open, onClose, title, children }: ModalProps) => {
+const Modal = ({ open, onClose, title, children, className }: ModalProps) => {
   // Fecha com Esc e trava a rolagem da página enquanto está aberto
   useEffect(() => {
     if (!open) return;
@@ -31,7 +32,7 @@ const Modal = ({ open, onClose, title, children }: ModalProps) => {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm ${className ?? ""}`}
       onClick={onClose}
     >
       <div
