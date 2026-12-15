@@ -3,4 +3,3 @@ const apiLocal = `${window.location.protocol}//${window.location.hostname || "lo
 const origemApi = (apiConfigurada || apiLocal).replace(/\/+$/, "");
 
 export const API = origemApi.endsWith("/api") ? origemApi : `${origemApi}/api`;
-//dadadas
