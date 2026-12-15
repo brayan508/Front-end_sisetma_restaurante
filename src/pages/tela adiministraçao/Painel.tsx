@@ -1,37 +1,10 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
 import { Users, UtensilsCrossed, Armchair } from "lucide-react";
 import CardsBasico from "../../components/CardsBasico";
-import { API } from "../../api";
+import { usePainel } from "../../controller/painel.controller";
 
-async function contar<T = unknown>(
-  rota: string,
-  filtro?: (item: T) => boolean,
-): Promise<number | null> {
-  try {
-    const response = await fetch(`${API}/${rota}`, { credentials: "include" });
-    if (!response.ok) return null;
-    const lista: T[] = await response.json();
-    return filtro ? lista.filter(filtro).length : lista.length;
-  } catch (error) {
-    console.error(`Erro ao carregar ${rota}:`, error);
-    return null;
-  }
-}
 
 const Painel = () => {
-  const navigate = useNavigate();
-  const [totalFuncionarios, setTotalFuncionarios] = useState<number | null>(null);
-  const [totalMesas, setTotalMesas] = useState<number | null>(null);
-  const [totalProdutos, setTotalProdutos] = useState<number | null>(null);
-
-  useEffect(() => {
-    contar("funcionarios").then(setTotalFuncionarios);
-    contar("mesas").then(setTotalMesas);
-    contar<{ ativo: boolean }>("produtos", (p) => p.ativo).then(
-      setTotalProdutos,
-    );
-  }, []);
+  const { totais, ir } = usePainel();
 
   return (
     <div>
@@ -40,21 +13,21 @@ const Painel = () => {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <CardsBasico
           title="Funcionários cadastrados"
-          value={totalFuncionarios ?? "..."}
+          value={totais.funcionarios}
           icon={Users}
-          onClick={() => navigate("/admin/funcionarios")}
+          onClick={ir("/admin/funcionarios")}
         />
         <CardsBasico
           title="Mesas cadastradas"
-          value={totalMesas ?? "..."}
+          value={totais.mesas}
           icon={Armchair}
-          onClick={() => navigate("/admin/mesas")}
+          onClick={ir("/admin/mesas")}
         />
         <CardsBasico
           title="Produtos ativos"
-          value={totalProdutos ?? "..."}
+          value={totais.produtos}
           icon={UtensilsCrossed}
-          onClick={() => navigate("/admin/produtosEcategorias")}
+          onClick={ir("/admin/produtosEcategorias")}
         />
       </div>
     </div>

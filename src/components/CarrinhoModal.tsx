@@ -3,6 +3,7 @@ import { Minus, Plus, Trash2 } from "lucide-react";
 import Modal from "./ModalBasico";
 import { useCarrinho } from "../contexts/CarrinhoContext";
 import { API } from "../api";
+import { useAviso } from "./AvisoContext";
 
 const formatarPreco = (centavos: number) =>
   (centavos / 100).toLocaleString("pt-BR", {
@@ -13,6 +14,7 @@ const formatarPreco = (centavos: number) =>
   type Props = { open: boolean; onClose: () => void; aoSessaoInvalida: () => void };
 
 const CarrinhoModal = ({ open, onClose, aoSessaoInvalida }: Props) => {
+  const { avisar } = useAviso();
   const { itens, totalCentavos, adicionar, diminuir, remover, limpar } =
     useCarrinho();
   const [enviando, setEnviando] = useState(false);
@@ -21,7 +23,7 @@ const CarrinhoModal = ({ open, onClose, aoSessaoInvalida }: Props) => {
   async function finalizar() {
   if (enviando) return;
   if (!nomeCliente.trim()) {
-    alert("Informe seu nome para enviar o pedido.");
+    await avisar("Informe seu nome para enviar o pedido.", "Atenção");
     return;
   }
 
@@ -44,7 +46,7 @@ const CarrinhoModal = ({ open, onClose, aoSessaoInvalida }: Props) => {
     if (response.status === 201) {
       limpar();
       onClose();
-      alert("Pedido enviado! Você ainda pode adicionar mais itens e enviar outro pedido.");
+      await avisar("Pedido enviado! Você ainda pode adicionar mais itens e enviar outro pedido.");
 
     } else if (response.status === 401 || response.status === 403) {
       onClose();
@@ -52,11 +54,11 @@ const CarrinhoModal = ({ open, onClose, aoSessaoInvalida }: Props) => {
 
     } else {
       const erro = await response.json().catch(() => null);
-      alert(erro?.error ?? "Não foi possível enviar o pedido.");
+      await avisar(erro?.error ?? "Não foi possível enviar o pedido.", "Erro");
     }
 
   } catch {
-    alert("Não foi possível conectar ao servidor.");
+    await avisar("Não foi possível conectar ao servidor.", "Erro");
   } finally {
     setEnviando(false);
   }

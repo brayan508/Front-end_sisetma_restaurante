@@ -3,15 +3,16 @@ import { NavLink, Outlet, useNavigate } from "react-router";
 import {
   LayoutDashboard,
   UtensilsCrossed,
-  Layers,
   Receipt,
   Banknote,
   UserPlus,
   Settings,
   LogOut,
   Armchair,
+  ArrowRight,
 } from "lucide-react";
 import { API } from "../api";
+
 
 const links = [
   { to: "/admin", label: "Painel", icon: LayoutDashboard, end: true },
@@ -19,9 +20,9 @@ const links = [
   { to: "/admin/caixa", label: "Caixa", icon: Banknote },
   { to: "/admin/produtosEcategorias", label: "Produtos e Categorias", icon: UtensilsCrossed },
   { to: "/admin/mesas", label: "Mesas", icon: Armchair },
-  { to: "/admin/estoque", label: "Estoque", icon: Layers },
-  { to: "/admin/funcionarios", label: "FuncionÃ¡rios", icon: UserPlus },
-  { to: "/admin/configuracoes", label: "ConfiguraÃ§Ãµes", icon: Settings },
+ // { to: "/admin/estoque", label: "Estoque", icon: Layers },
+  { to: "/admin/funcionarios", label: "Funcionarios", icon: UserPlus },
+  { to: "/admin/configuracoes", label: "Configurações", icon: Settings },
 ];
 
 function getUser(): { name?: string; email?: string } | null {
@@ -51,7 +52,7 @@ export const AdminLayout = () => {
 
   return (
     <div className="min-h-dvh bg-gray-100 lg:flex">
-      {/* Fundo escuro quando a gaveta estÃ¡ aberta (celular) */}
+      
       {open && (
         <div
           className="fixed inset-0 z-30 bg-black/50 lg:hidden"
@@ -69,6 +70,9 @@ export const AdminLayout = () => {
           <p className="text-lg font-bold">Meu Cardapio</p>
           <p className="truncate text-xs text-slate-400">
             {user?.name ?? "Administrador"}
+          </p>
+          <p className="truncate text-xs text-slate-400">
+            versão 0.1
           </p>
         </div>
 
@@ -104,18 +108,18 @@ export const AdminLayout = () => {
         </div>
       </aside>
 
-      {/* Ãrea de conteÃºdo */}
+      
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Topo (sÃ³ aparece no celular) */}
+        {/* Topo (aparece no celular) */}
         <header className="flex h-14 items-center gap-3 bg-white px-4 shadow-sm lg:hidden">
           <button
             onClick={() => setOpen(true)}
             aria-label="Abrir menu"
             className="rounded-lg p-2 text-xl hover:bg-gray-100"
           >
-            â˜°
+            <ArrowRight size={20} />
           </button>
-          <span className="font-semibold text-gray-900">Meu CardÃ¡pio</span>
+          <span className="font-semibold text-gray-900">Meu Cardapio</span>
         </header>
 
         <main className="flex-1 p-4 sm:p-6">

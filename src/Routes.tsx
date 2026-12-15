@@ -1,4 +1,4 @@
-﻿import { createBrowserRouter, Navigate } from "react-router";
+import { createBrowserRouter, Navigate } from "react-router";
 import  Login from "./pages/login e cadastro/login";
 import { Cadastro } from "./pages/login e cadastro/CadastroEstabelecimento";
 import { RequireAuth } from "./components/RequireAuth";
@@ -8,8 +8,7 @@ import Cardapio from "./pages/tela usuario/Cardapio";
 import EntrarNaMesa from "./pages/tela usuario/EntrarNaMesa";
 import Painel from "./pages/tela adiministraçao/Painel";
 import Mesas from "./pages/tela adiministraçao/Mesas";
-import ProdutosEcategorias from "./pages/tela adiministraçao/ProdutoEcategorias";
-import Categorias from "./pages/tela adiministraçao/Categorias";
+import ProdutosEcategorias from "./pages/tela adiministraçao/Cardapio";
 import Pedidos from "./pages/tela adiministraçao/Pedidos";
 import Caixa from "./pages/tela adiministraçao/Caixa";
 import Configuracoes from "./pages/tela adiministraçao/Configuracoes";
@@ -42,7 +41,7 @@ import Funcionarios from "./pages/tela adiministraçao/Funcionarios";
           { path: "funcionarios", element: <Funcionarios /> },
           { path: "mesas", element: <Mesas /> },
           { path: "produtosEcategorias", element: <ProdutosEcategorias/> },
-          { path: "estoque", element: <Categorias /> },
+         // { path: "estoque", element: <Categorias /> },
           { path: "pedidos", element: <Pedidos /> },
           { path: "caixa", element: <Caixa /> },
           { path: "configuracoes", element: <Configuracoes /> },

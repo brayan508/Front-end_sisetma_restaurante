@@ -1,12 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { API } from "../../api";
 import { Link, useNavigate } from "react-router";
+import { useAviso } from "../../components/AvisoContext";
 
 const inputClass =
   "h-12 w-full rounded-lg border border-gray-300 px-3 text-base outline-none transition focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/20";
 const labelClass = "mb-1.5 text-sm font-semibold text-gray-700";
 
 export const Cadastro = () => {
+  const { avisar } = useAviso();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
@@ -22,17 +24,17 @@ export const Cadastro = () => {
     event.preventDefault();
 
     if (!email || !nomeestabelecimento || !password || !confirmPassword || !cnpj || !phone) {
-      alert("Por favor, preencha todos os campos obrigatórios.");
+      await avisar("Por favor, preencha todos os campos obrigatórios.", "Atenção");
       return;
     }
 
     if (password !== confirmPassword) {
-      alert("As senhas não coincidem.");
+      await avisar("As senhas não coincidem.", "Atenção");
       return;
     }
 
     if (!accepted) {
-      alert(
+      await avisar(
         "Você precisa aceitar os Termos de Uso e a Política de Privacidade.",
       );
       return;
@@ -58,24 +60,24 @@ export const Cadastro = () => {
 
       switch (response.status) {
         case 201:
-          alert("Cadastro realizado com sucesso!");
+          await avisar("Cadastro realizado com sucesso!");
           navigate("/");
           break;
         case 400: {
           const errorData = await response.json();
-          alert(errorData.error ?? "Dados inválidos.");
+          await avisar(errorData.error ?? "Dados inválidos.", "Erro");
           break;
         }
         case 409:
-          alert("E-mail já cadastrado ou CNPJ já utilizado.");
+          await avisar("E-mail já cadastrado ou CNPJ já utilizado.");
           break;
         default:
-          alert("Erro ao realizar cadastro. Tente novamente mais tarde.");
+          await avisar("Erro ao realizar cadastro. Tente novamente mais tarde.", "Erro");
           break;
       }
     } catch (error) {
       console.error("Erro ao realizar cadastro:", error);
-      alert("Não foi possível conectar ao servidor. Tente novamente.");
+      await avisar("Não foi possível conectar ao servidor. Tente novamente.", "Erro");
     } finally {
       setLoading(false);
     }

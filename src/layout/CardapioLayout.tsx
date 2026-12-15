@@ -8,6 +8,7 @@ import CarrinhoModal from "../components/CarrinhoModal";
 import Modal from "../components/ModalBasico";
 import LeitorQr from "../components/LeitorQr";
 import { API } from "../api";
+import { useAviso } from "../components/AvisoContext";
 
 type PedidoCliente = {
   id: number;
@@ -22,6 +23,7 @@ const formatarPreco = (centavos: number) =>
   (centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 const Conteudo = () => {
+  const { avisar, confirmar } = useAviso();
   const visible = useHeaderVisible();
   const { quantidadeTotal } = useCarrinho();
   const { estado, totalCentavos, estender, finalizar, atualizar } = useSessaoMesa();
@@ -84,14 +86,14 @@ const Conteudo = () => {
     try {
       await fn();
     } catch {
-      alert("Não foi possível conectar ao servidor.");
+      await avisar("Não foi possível conectar ao servidor.", "Erro");
     } finally {
       setOcupado(false);
     }
   }
 
-  function confirmarFinalizar() {
-    if (window.confirm("Finalizar a conta? Depois disso não será possível fazer novos pedidos.")) {
+  async function confirmarFinalizar() {
+    if (await confirmar("Finalizar a conta? Depois disso não será possível fazer novos pedidos.")) {
       acao(finalizar);
     }
   }
