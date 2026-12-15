@@ -289,7 +289,7 @@ const Conteudo = () => {
       >
         <div className="flex flex-col gap-2 text-center text-sm text-gray-600">
           <CheckCircle2 size={44} className="mx-auto text-green-600" />
-          <p>A sessão foi encerrada. Dirija-se ao caixa para pagar.</p>
+          <p>Sua comanda foi encerrada. Dirija-se ao caixa para realizar o pagamento.</p>
           {totalCentavos !== null && (
             <p className="text-lg font-bold text-gray-900">
               Total: {formatarPreco(totalCentavos)}

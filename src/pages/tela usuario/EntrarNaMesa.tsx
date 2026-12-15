@@ -13,8 +13,14 @@ const EntrarNaMesa = () => {
           method: "POST",
           credentials: "include",
         });
+        if (r.status === 201) {
+          sessionStorage.setItem("novaComandaIniciada", "1");
+        } else {
+          sessionStorage.removeItem("novaComandaIniciada");
+        }
         navigate(r.ok ? "/cardapio" : "/cardapio?erro=qr", { replace: true });
       } catch {
+        sessionStorage.removeItem("novaComandaIniciada");
         navigate("/cardapio?erro=qr", { replace: true });
       }
     }

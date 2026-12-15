@@ -1,8 +1,14 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { API } from "../api";
-import { useAviso } from "../components/AvisoContext";
-import { centavosParaTexto, PAGE_SIZE, precoParaCentavos, type Aba, type Categoria, type Produto } from "../utils/produtos.utils";
-
+import { API } from "../../api";
+import { useAviso } from "../../components/AvisoContext";
+import {
+  centavosParaTexto,
+  PAGE_SIZE,
+  precoParaCentavos,
+  type Aba,
+  type Categoria,
+  type Produto,
+} from "../../utils/adiministracao/produtos.utils";
 
 export function useProdutosECategorias() {
   const { avisar, confirmar } = useAviso();
@@ -24,7 +30,9 @@ export function useProdutosECategorias() {
 
   // categoria
   const [openCategoria, setOpenCategoria] = useState(false);
-  const [categoriaEditando, setCategoriaEditando] = useState<Categoria | null>(null);
+  const [categoriaEditando, setCategoriaEditando] = useState<Categoria | null>(
+    null,
+  );
   const [nomeCategoria, setNomeCategoria] = useState("");
 
   // ---------- carregamento ----------
@@ -227,10 +235,13 @@ export function useProdutosECategorias() {
 
     try {
       setLoading(true);
-      const response = await fetch(`${API}/categorias/${categoriaEditando.id}`, {
-        method: "DELETE",
-        credentials: "include",
-      });
+      const response = await fetch(
+        `${API}/categorias/${categoriaEditando.id}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        },
+      );
 
       if (response.ok) {
         fecharCategoria();
@@ -260,7 +271,16 @@ export function useProdutosECategorias() {
     produto: {
       open: openProduto,
       editando: produtoEditando,
-      form: { nome, setNome, descricao, setDescricao, preco, setPreco, categoriaId, setCategoriaId },
+      form: {
+        nome,
+        setNome,
+        descricao,
+        setDescricao,
+        preco,
+        setPreco,
+        categoriaId,
+        setCategoriaId,
+      },
       abrirNovo: abrirNovoProduto,
       abrirEdicao: abrirEdicaoProduto,
       fechar: fecharProduto,

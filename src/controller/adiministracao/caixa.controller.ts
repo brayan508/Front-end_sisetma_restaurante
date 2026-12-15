@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { API } from "../api";
-import { INTERVALO_ATUALIZACAO_MS, pedidosDaConta, type Conta, type Pedido } from "../utils/caixa.utils";
-
+import { API } from "../../api";
+import {
+  INTERVALO_ATUALIZACAO_MS,
+  pedidosDaConta,
+  type Conta,
+  type Pedido,
+} from "../../utils/adiministracao/caixa.utils";
 
 export function useCaixa() {
   const [contas, setContas] = useState<Conta[]>([]);
@@ -22,11 +26,15 @@ export function useCaixa() {
       setContas(contasCarregadas);
       setContaSelecionada((atual) =>
         atual
-          ? contasCarregadas.find((conta) => conta.sessaoId === atual.sessaoId) ?? null
+          ? (contasCarregadas.find(
+              (conta) => conta.sessaoId === atual.sessaoId,
+            ) ?? null)
           : null,
       );
     } catch (error) {
-      setErro(error instanceof Error ? error.message : "Erro ao carregar as contas.");
+      setErro(
+        error instanceof Error ? error.message : "Erro ao carregar as contas.",
+      );
     } finally {
       setCarregandoContas(false);
     }
@@ -34,7 +42,10 @@ export function useCaixa() {
 
   useEffect(() => {
     carregarContas();
-    const intervalo = window.setInterval(carregarContas, INTERVALO_ATUALIZACAO_MS);
+    const intervalo = window.setInterval(
+      carregarContas,
+      INTERVALO_ATUALIZACAO_MS,
+    );
     return () => window.clearInterval(intervalo);
   }, [carregarContas]);
 
@@ -45,12 +56,17 @@ export function useCaixa() {
     setErro("");
     setCarregandoPedidos(true);
     try {
-      const response = await fetch(`${API}/pedidos`, { credentials: "include" });
-      if (!response.ok) throw new Error("Não foi possível carregar os pedidos desta conta.");
+      const response = await fetch(`${API}/pedidos`, {
+        credentials: "include",
+      });
+      if (!response.ok)
+        throw new Error("Não foi possível carregar os pedidos desta conta.");
       const todosPedidos: Pedido[] = await response.json();
       setPedidos(pedidosDaConta(todosPedidos, conta));
     } catch (error) {
-      setErro(error instanceof Error ? error.message : "Erro ao carregar os pedidos.");
+      setErro(
+        error instanceof Error ? error.message : "Erro ao carregar os pedidos.",
+      );
     } finally {
       setCarregandoPedidos(false);
     }
@@ -65,27 +81,37 @@ export function useCaixa() {
     setEncerrando(true);
     setErro("");
     try {
-      const response = await fetch(`${API}/caixa/${contaSelecionada.sessaoId}/encerrar`, {
-        method: "POST",
-        credentials: "include",
-      });
+      const response = await fetch(
+        `${API}/caixa/${contaSelecionada.sessaoId}/encerrar`,
+        {
+          method: "POST",
+          credentials: "include",
+        },
+      );
       if (!response.ok) {
         const resultado = await response.json().catch(() => null);
-        throw new Error(resultado?.error ?? "Não foi possível encerrar esta conta.");
+        throw new Error(
+          resultado?.error ?? "Não foi possível encerrar esta conta.",
+        );
       }
       setContas((atuais) =>
         atuais.filter((conta) => conta.sessaoId !== contaSelecionada.sessaoId),
       );
       setContaSelecionada(null);
     } catch (error) {
-      setErro(error instanceof Error ? error.message : "Erro ao encerrar a conta.");
+      setErro(
+        error instanceof Error ? error.message : "Erro ao encerrar a conta.",
+      );
     } finally {
       setEncerrando(false);
     }
   }
 
   // ---------- derivados ----------
-  const totalEmAberto = contas.reduce((soma, conta) => soma + conta.totalCentavos, 0);
+  const totalEmAberto = contas.reduce(
+    (soma, conta) => soma + conta.totalCentavos,
+    0,
+  );
 
   return {
     contas,

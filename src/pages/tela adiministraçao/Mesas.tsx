@@ -3,9 +3,8 @@ import { QRCodeCanvas } from "qrcode.react";
 import CardsBasico from "../../components/CardsBasico";
 import Modal from "../../components/ModalBasico";
 import Paginacao from "../../components/Paginacao";
-import { useMesas } from "../../controller/mesas.controller";
-import { urlDaMesa } from "../../utils/mesas.utils";
-
+import { useMesas } from "../../controller/adiministracao/mesas.controller";
+import { urlDaMesa } from "../../utils/adiministracao/mesas.utils";
 
 const inputClass =
   "h-11 w-full rounded-lg border border-gray-300 px-3 text-base outline-none transition focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/20";
@@ -30,26 +29,45 @@ const Mesas = () => {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <CardsBasico title="Mesas cadastradas" value={mesas.length} icon={Armchair} />
+        <CardsBasico
+          title="Mesas cadastradas"
+          value={mesas.length}
+          icon={Armchair}
+        />
       </div>
 
       {/* Modal: adicionar mesa */}
       <Modal open={form.open} onClose={form.fechar} title="Adicionar mesa">
         <form onSubmit={form.salvar} className="flex flex-col gap-3">
           <div className="flex flex-col">
-            <label htmlFor="mesa-numero" className={labelClass}>Número da mesa</label>
-            <input id="mesa-numero" type="number" inputMode="numeric" min={1}
-              placeholder="Ex.: 1" value={form.numero}
-              onChange={(e) => form.setNumero(e.target.value)} className={inputClass} />
+            <label htmlFor="mesa-numero" className={labelClass}>
+              Número da mesa
+            </label>
+            <input
+              id="mesa-numero"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              placeholder="Ex.: 1"
+              value={form.numero}
+              onChange={(e) => form.setNumero(e.target.value)}
+              className={inputClass}
+            />
           </div>
 
           <div className="mt-2 flex justify-end gap-2">
-            <button type="button" onClick={form.fechar}
-              className="h-11 rounded-lg px-4 text-sm font-semibold text-gray-700 hover:bg-gray-100">
+            <button
+              type="button"
+              onClick={form.fechar}
+              className="h-11 rounded-lg px-4 text-sm font-semibold text-gray-700 hover:bg-gray-100"
+            >
               Cancelar
             </button>
-            <button type="submit" disabled={loading}
-              className="h-11 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-70">
+            <button
+              type="submit"
+              disabled={loading}
+              className="h-11 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-70"
+            >
               {loading ? "Adicionando..." : "Adicionar"}
             </button>
           </div>
@@ -77,13 +95,19 @@ const Mesas = () => {
             </p>
 
             <div className="flex w-full flex-col gap-2 sm:flex-row">
-              <button type="button" onClick={qr.baixar}
-                className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-indigo-600 text-sm font-semibold text-white transition hover:bg-indigo-700">
+              <button
+                type="button"
+                onClick={qr.baixar}
+                className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-indigo-600 text-sm font-semibold text-white transition hover:bg-indigo-700"
+              >
                 <Download size={18} />
                 Baixar imagem
               </button>
-              <button type="button" onClick={qr.imprimir}
-                className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-gray-300 text-sm font-semibold text-gray-700 transition hover:bg-gray-100">
+              <button
+                type="button"
+                onClick={qr.imprimir}
+                className="flex h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-gray-300 text-sm font-semibold text-gray-700 transition hover:bg-gray-100"
+              >
                 <Printer size={18} />
                 Imprimir
               </button>
@@ -94,14 +118,21 @@ const Mesas = () => {
 
       <div className="mt-6 rounded-xl bg-white shadow-sm">
         {visiveis.length === 0 ? (
-          <p className="p-6 text-center text-sm text-gray-500">Nenhuma mesa cadastrada.</p>
+          <p className="p-6 text-center text-sm text-gray-500">
+            Nenhuma mesa cadastrada.
+          </p>
         ) : (
           <ul className="divide-y divide-gray-100">
             {visiveis.map((m) => (
               <li key={m.id}>
-                <button type="button" onClick={() => qr.abrir(m)}
-                  className="flex w-full items-center justify-between gap-3 p-4 text-left transition hover:bg-gray-50">
-                  <span className="font-semibold text-gray-900">Mesa {m.numero}</span>
+                <button
+                  type="button"
+                  onClick={() => qr.abrir(m)}
+                  className="flex w-full items-center justify-between gap-3 p-4 text-left transition hover:bg-gray-50"
+                >
+                  <span className="font-semibold text-gray-900">
+                    Mesa {m.numero}
+                  </span>
                   <QrCode size={20} className="text-gray-400" />
                 </button>
               </li>
@@ -110,7 +141,11 @@ const Mesas = () => {
         )}
       </div>
 
-      <Paginacao page={paginacao.page} totalPages={paginacao.totalPages} onChange={paginacao.setPage} />
+      <Paginacao
+        page={paginacao.page}
+        totalPages={paginacao.totalPages}
+        onChange={paginacao.setPage}
+      />
     </div>
   );
 };
