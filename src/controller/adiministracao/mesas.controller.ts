@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { API } from "../api";
-import { useAviso } from "../components/AvisoContext";
-import { PAGE_SIZE, htmlImpressaoQr, type Mesa } from "../utils/mesas.utils";
+import { API } from "../../api";
+import { useAviso } from "../../components/AvisoContext";
+import {
+  PAGE_SIZE,
+  htmlImpressaoQr,
+  type Mesa,
+} from "../../utils/adiministracao/mesas.utils";
 
 export function useMesas() {
   const { avisar } = useAviso();

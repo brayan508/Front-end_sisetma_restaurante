@@ -1,91 +1,13 @@
-import { useCallback, useEffect, useState } from "react";
 import { Camera, Clock, MapPin, Plus, QrCode } from "lucide-react";
 import Modal from "../../components/ModalBasico";
 import LeitorQr from "../../components/LeitorQr";
-import { useCarrinho } from "../../contexts/CarrinhoContext";
-import { API } from "../../api";
-import { useAviso } from "../../components/AvisoContext";
-
-type Produto = {
-  id: number;
-  nome: string;
-  descricao: string | null;
-  precoCentavos: number;
-};
-
-type Categoria = {
-  id: number;
-  nome: string;
-  produtos: Produto[];
-};
-
-// Usa o mesmo host de onde o front foi aberto (funciona no PC e no celular)
-const formatarPreco = (centavos: number) =>
-  (centavos / 100).toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  });
+import { useCardapio } from "../../controller/cliente/cardapioCliente.controller";
+import { formatarPreco } from "../../utils/cliente/cardapio.utils";
 
 const Cardapio = () => {
-  const { avisar } = useAviso();
-  const { adicionar } = useCarrinho();
-
-  const [nomeLoja, setNomeLoja] = useState("");
-  const [numeroMesa, setNumeroMesa] = useState<number | null>(null);
-  const [categorias, setCategorias] = useState<Categoria[]>([]);
-  const [status, setStatus] = useState<"loading" | "ok" | "erro">("loading");
-  const [semSessao, setSemSessao] = useState(false);
-  const [lendo, setLendo] = useState(false);
-
-  // useCallback evita que a câmera reinicie a cada render
-  const aoLerQr = useCallback(async (texto: string) => {
-    try {
-      const url = new URL(texto);
-      // só aceita links do próprio site, no formato /cardapio/mesa/:token
-      if (
-        url.origin === window.location.origin &&
-        url.pathname.startsWith("/cardapio/mesa/")
-      ) {
-        window.location.href = url.pathname;
-        return;
-      }
-    } catch {
-      // texto que não é URL
-    }
-    await avisar("Esse QR code não é de uma mesa deste cardápio.", "Atenção");
-    setLendo(false);
-  }, [avisar]);
-
-  useEffect(() => {
-    async function carregar() {
-      try {
-        const response = await fetch(`${API}/cardapio`, {
-          credentials: "include",
-        });
-
-        if (response.status === 401) {
-          setSemSessao(true);
-          setStatus("erro");
-          return;
-        }
-        if (!response.ok) {
-          setStatus("erro");
-          return;
-        }
-
-        const data = await response.json();
-        setNomeLoja(data.estabelecimento.nome);
-        setNumeroMesa(data.mesa.numero);
-        setCategorias(data.categorias);
-        setStatus("ok");
-      } catch (error) {
-        console.error("Erro ao carregar cardápio:", error);
-        setStatus("erro");
-      }
-    }
-
-    carregar();
-  }, [avisar]);
+  const {
+    nomeLoja, numeroMesa, categorias, status, semSessao, adicionar, qr,
+  } = useCardapio();
 
   return (
     <div className="px-4 pb-10">
@@ -102,7 +24,8 @@ const Cardapio = () => {
           <p className="text-sm text-gray-500">Mesa {numeroMesa}</p>
         )}
       </div>
-
+      {/* so teste de deploy para mudar depois  */}
+        
       {/* Informações */}
       <div className="grid grid-cols-2 gap-3 rounded-xl bg-white p-4 shadow-sm">
         <div className="flex items-start gap-2">
@@ -194,12 +117,12 @@ const Cardapio = () => {
       {/* Sem sessão: pede para escanear o QR code */}
       <Modal open={semSessao} onClose={() => {}} title="Escaneie o QR code">
         <div className="text-center text-sm text-gray-600">
-          {lendo ? (
+          {qr.lendo ? (
             <>
-              <LeitorQr onLido={aoLerQr} />
+              <LeitorQr onLido={qr.aoLer} />
               <button
                 type="button"
-                onClick={() => setLendo(false)}
+                onClick={qr.cancelar}
                 className="mt-3 font-semibold text-gray-600 hover:underline"
               >
                 Cancelar
@@ -214,7 +137,7 @@ const Cardapio = () => {
               </p>
               <button
                 type="button"
-                onClick={() => setLendo(true)}
+                onClick={qr.iniciar}
                 className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 text-base font-semibold text-white transition active:bg-indigo-700"
               >
                 <Camera size={20} />

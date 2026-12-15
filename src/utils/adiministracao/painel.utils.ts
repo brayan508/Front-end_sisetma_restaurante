@@ -1,5 +1,4 @@
-import { API } from "../api";
-
+import { API } from "../../api";
 
 export async function contar<T = unknown>(
   rota: string,

@@ -1,7 +1,6 @@
 import { Users, UtensilsCrossed, Armchair } from "lucide-react";
 import CardsBasico from "../../components/CardsBasico";
-import { usePainel } from "../../controller/painel.controller";
-
+import { usePainel } from "../../controller/adiministracao/painel.controller";
 
 const Painel = () => {
   const { totais, ir } = usePainel();

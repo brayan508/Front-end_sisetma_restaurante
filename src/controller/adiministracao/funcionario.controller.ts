@@ -1,7 +1,10 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { API } from "../api";
-import { useAviso } from "../components/AvisoContext";
-import { PAGE_SIZE, type Funcionario } from "../utils/funcionarios.utils";
+import { API } from "../../api";
+import { useAviso } from "../../components/AvisoContext";
+import {
+  PAGE_SIZE,
+  type Funcionario,
+} from "../../utils/adiministracao/funcionarios.utils";
 
 export function useFuncionarios() {
   const { avisar } = useAviso();
@@ -78,7 +81,10 @@ export function useFuncionarios() {
         carregar();
       } else {
         const errorData = await response.json().catch(() => null);
-        await avisar(errorData?.error ?? "Erro ao cadastrar funcionário.", "Erro");
+        await avisar(
+          errorData?.error ?? "Erro ao cadastrar funcionário.",
+          "Erro",
+        );
       }
     } catch (error) {
       console.error(error);
@@ -98,10 +104,14 @@ export function useFuncionarios() {
       abrir,
       fechar,
       salvar,
-      nome, setNome,
-      email, setEmail,
-      password, setPassword,
-      cargo, setCargo,
+      nome,
+      setNome,
+      email,
+      setEmail,
+      password,
+      setPassword,
+      cargo,
+      setCargo,
     },
   };
 }
