@@ -24,7 +24,8 @@ const Cardapio = () => {
           <p className="text-sm text-gray-500">Mesa {numeroMesa}</p>
         )}
       </div>
-
+      {/* so teste de deploy para mudar depois  */}
+        
       {/* Informações */}
       <div className="grid grid-cols-2 gap-3 rounded-xl bg-white p-4 shadow-sm">
         <div className="flex items-start gap-2">
