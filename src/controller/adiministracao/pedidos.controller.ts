@@ -4,12 +4,16 @@ import {
   type Pedido,
 } from "../../utils/adiministracao/pedidos.utils";
 import { API } from "../../api";
+import { useAviso } from "../../components/AvisoContext";
+import { excluirComDependencias } from "../../utils/adiministracao/excluirComDependencias.utils";
 
 export function usePedidos() {
+  const { confirmar } = useAviso();
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const [encerrandoId, setEncerrandoId] = useState<number | null>(null);
+  const [excluindoId, setExcluindoId] = useState<number | null>(null);
 
   // ---------- carregamento ----------
   const carregarPedidos = useCallback(async () => {
@@ -68,6 +72,33 @@ export function usePedidos() {
     }
   }
 
+  async function excluirPedido(pedido: Pedido) {
+    const confirmou = await confirmar(
+      `Excluir o pedido #${pedido.id}? Se houver itens vinculados, você poderá revisar os dados que também serão apagados.`,
+      { perigo: true, textoConfirmar: "Excluir pedido" },
+    );
+    if (!confirmou) return;
+
+    setExcluindoId(pedido.id);
+    setErro("");
+    try {
+      const response = await excluirComDependencias(
+        `${API}/pedidos/${pedido.id}`,
+        confirmar,
+      );
+      if (!response) return;
+      if (!response.ok) {
+        const resultado = await response.json().catch(() => null);
+        throw new Error(resultado?.error ?? "Não foi possível excluir o pedido.");
+      }
+      setPedidos((atuais) => atuais.filter((atual) => atual.id !== pedido.id));
+    } catch (error) {
+      setErro(error instanceof Error ? error.message : "Erro ao excluir o pedido.");
+    } finally {
+      setExcluindoId(null);
+    }
+  }
+
   // ---------- derivados ----------
   const pedidosAbertos = pedidos.filter((p) => p.status !== "entregue");
   const pendentes = pedidosAbertos.filter(
@@ -80,7 +111,9 @@ export function usePedidos() {
     carregando,
     erro,
     encerrandoId,
+    excluindoId,
     carregarPedidos,
     encerrarPedido,
+    excluirPedido,
   };
 }

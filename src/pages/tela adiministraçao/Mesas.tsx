@@ -1,10 +1,11 @@
-import { Armchair, Plus, Download, Printer, QrCode } from "lucide-react";
+import { Armchair, Plus, Download, Printer, QrCode, Trash2  } from "lucide-react";
 import { QRCodeCanvas } from "qrcode.react";
 import CardsBasico from "../../components/CardsBasico";
 import Modal from "../../components/ModalBasico";
 import Paginacao from "../../components/Paginacao";
 import { useMesas } from "../../controller/adiministracao/mesas.controller";
 import { urlDaMesa } from "../../utils/adiministracao/mesas.utils";
+
 
 const inputClass =
   "h-11 w-full rounded-lg border border-gray-300 px-3 text-base outline-none transition focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/20";
@@ -112,6 +113,15 @@ const Mesas = () => {
                 Imprimir
               </button>
             </div>
+            <button
+  type="button"
+  onClick={qr.excluir}
+  disabled={loading}
+  className="flex h-11 w-full items-center justify-center gap-2 rounded-lg text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-70"
+>
+  <Trash2 size={18} />
+  Excluir mesa
+</button>
           </div>
         )}
       </Modal>

@@ -1,4 +1,4 @@
-import { Check, Clock3, ReceiptText, RefreshCw, Utensils } from "lucide-react";
+import { Check, Clock3, ReceiptText, RefreshCw, Trash2, Utensils } from "lucide-react";
 import CardsBasico from "../../components/CardsBasico";
 import { usePedidos } from "../../controller/adiministracao/pedidos.controller";
 import {
@@ -16,8 +16,10 @@ const Pedidos = () => {
     carregando,
     erro,
     encerrandoId,
+    excluindoId,
     carregarPedidos,
     encerrarPedido,
+    excluirPedido,
   } = usePedidos();
 
   return (
@@ -131,19 +133,30 @@ const Pedidos = () => {
                 </span>
               </div>
 
-              {podeEncerrar(pedido.status) && (
+              <div className="mt-4 flex gap-2">
+                {podeEncerrar(pedido.status) && (
+                  <button
+                    type="button"
+                    onClick={() => encerrarPedido(pedido.id)}
+                    disabled={encerrandoId !== null || excluindoId !== null}
+                    className="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <Check size={17} />
+                    {encerrandoId === pedido.id
+                      ? "Encerrando..."
+                      : "Encerrar pedido"}
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => encerrarPedido(pedido.id)}
-                  disabled={encerrandoId !== null}
-                  className="mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  onClick={() => excluirPedido(pedido)}
+                  disabled={excluindoId !== null || encerrandoId !== null}
+                  className="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg border border-red-200 px-4 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  <Check size={17} />
-                  {encerrandoId === pedido.id
-                    ? "Encerrando..."
-                    : "Encerrar pedido"}
+                  <Trash2 size={17} />
+                  {excluindoId === pedido.id ? "Excluindo..." : "Excluir pedido"}
                 </button>
-              )}
+              </div>
             </article>
           ))}
         </div>

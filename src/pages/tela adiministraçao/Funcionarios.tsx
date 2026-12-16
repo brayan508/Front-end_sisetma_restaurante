@@ -1,4 +1,4 @@
-import { Users, UserPlus } from "lucide-react";
+import { Users, UserPlus, Trash2 } from "lucide-react";
 import CardsBasico from "../../components/CardsBasico";
 import Modal from "../../components/ModalBasico";
 import Paginacao from "../../components/Paginacao";
@@ -10,8 +10,7 @@ const inputClass =
 const labelClass = "mb-1.5 text-sm font-semibold text-gray-700";
 
 const Funcionarios = () => {
-  const { funcionarios, visiveis, loading, paginacao, form } =
-    useFuncionarios();
+  const { funcionarios, visiveis, loading, paginacao, form, excluir } = useFuncionarios();
 
   return (
     <div>
@@ -132,20 +131,24 @@ const Funcionarios = () => {
         ) : (
           <ul className="divide-y divide-gray-100">
             {visiveis.map((f) => (
-              <li
-                key={f.id}
-                className="flex items-center justify-between gap-3 p-4"
-              >
-                <div className="min-w-0">
-                  <p className="truncate font-semibold text-gray-900">
-                    {f.nome}
-                  </p>
-                  <p className="truncate text-sm text-gray-500">{f.email}</p>
-                </div>
-                <span className="shrink-0 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-600">
-                  {cargoLabel[f.cargo] ?? f.cargo}
-                </span>
-              </li>
+              <li key={f.id} className="flex items-center justify-between gap-3 p-4">
+  <div className="min-w-0 flex-1">
+    <p className="truncate font-semibold text-gray-900">{f.nome}</p>
+    <p className="truncate text-sm text-gray-500">{f.email}</p>
+  </div>
+  <span className="shrink-0 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-600">
+    {cargoLabel[f.cargo] ?? f.cargo}
+  </span>
+  <button
+    type="button"
+    onClick={() => excluir(f)}
+    disabled={loading}
+    aria-label={`Excluir ${f.nome}`}
+    className="shrink-0 rounded-lg p-2 text-gray-500 transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-60"
+  >
+    <Trash2 size={18} />
+  </button>
+</li>
             ))}
           </ul>
         )}

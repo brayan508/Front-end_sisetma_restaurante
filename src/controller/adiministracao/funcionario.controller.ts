@@ -7,7 +7,7 @@ import {
 } from "../../utils/adiministracao/funcionarios.utils";
 
 export function useFuncionarios() {
-  const { avisar } = useAviso();
+  const { avisar, confirmar } = useAviso();
 
   const [funcionarios, setFuncionarios] = useState<Funcionario[]>([]);
   const [page, setPage] = useState(1);
@@ -94,10 +94,39 @@ export function useFuncionarios() {
     }
   }
 
+  async function excluir(f: Funcionario) {
+  const ok = await confirmar(
+    `Excluir o funcionário "${f.nome}"? Ele perderá o acesso ao sistema.`,
+    { perigo: true, textoConfirmar: "Excluir" },
+  );
+  if (!ok) return;
+
+  try {
+    setLoading(true);
+    const response = await fetch(`${API}/funcionarios/${f.id}`, {
+      method: "DELETE",
+      credentials: "include",
+    });
+
+    if (response.ok) {
+      carregar();
+    } else {
+      const errorData = await response.json().catch(() => null);
+      await avisar(errorData?.error ?? "Erro ao excluir funcionário.", "Erro");
+    }
+  } catch (error) {
+    console.error(error);
+    await avisar("Não foi possível conectar ao servidor.", "Erro");
+  } finally {
+    setLoading(false);
+  }
+}
+
   return {
     funcionarios,
     visiveis,
     loading,
+    excluir,
     paginacao: { page, setPage, totalPages },
     form: {
       open,

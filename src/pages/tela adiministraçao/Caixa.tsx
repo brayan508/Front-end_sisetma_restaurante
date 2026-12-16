@@ -45,7 +45,7 @@ const Caixa = () => {
           value={formatarPreco(totalEmAberto)}
           icon={Banknote}
         />
-        <CardsBasico title="Tempo médio de espera" value="—" icon={Clock3} />
+        { /* <CardsBasico title="Tempo médio de espera" value="—" icon={Clock3} /> */}
       </section>
 
       {erro && !selecionada && (

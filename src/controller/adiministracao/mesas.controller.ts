@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { API } from "../../api";
 import { useAviso } from "../../components/AvisoContext";
+import { excluirComDependencias } from "../../utils/adiministracao/excluirComDependencias.utils";
 import {
   PAGE_SIZE,
   htmlImpressaoQr,
@@ -8,11 +9,12 @@ import {
 } from "../../utils/adiministracao/mesas.utils";
 
 export function useMesas() {
-  const { avisar } = useAviso();
+  const { avisar, confirmar } = useAviso();
 
   const [mesas, setMesas] = useState<Mesa[]>([]);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
+
 
   // formulário
   const [open, setOpen] = useState(false);
@@ -88,7 +90,42 @@ export function useMesas() {
     }
   }
 
+  async function excluir() {
+  if (!mesaSelecionada) return;
+
+  const ok = await confirmar(
+    `Quer excluir a Mesa ${mesaSelecionada.numero}? O QR code impresso deixará de funcionar. Se houver sessões ou pedidos vinculados, você não poderá revisar os dados que também serão apagados.`,
+    { perigo: true, textoConfirmar: "Excluir" },
+  );
+  if (!ok) return;
+
+  try {
+    setLoading(true);
+    const response = await excluirComDependencias(
+      `${API}/mesas/${mesaSelecionada.id}`,
+      confirmar,
+    );
+    if (!response) return;
+
+    if (response.ok) {
+      fecharQr();
+      carregar();
+    } else {
+      const errorData = await response.json().catch(() => null);
+      await avisar(errorData?.error ?? "Erro ao excluir mesa.", "Erro");
+    }
+  } catch (error) {
+    console.error(error);
+    await avisar("Não foi possível conectar ao servidor.", "Erro");
+  } finally {
+    setLoading(false);
+  }
+}
+
   // ---------- qr code ----------
+
+
+
   function abrirQr(mesa: Mesa) {
     setMesaSelecionada(mesa);
   }
@@ -129,12 +166,13 @@ export function useMesas() {
     paginacao: { page, setPage, totalPages },
     form: { open, abrir, fechar, salvar, numero, setNumero },
     qr: {
-      mesa: mesaSelecionada,
-      ref: qrRef,
-      abrir: abrirQr,
-      fechar: fecharQr,
-      baixar: baixarQr,
-      imprimir: imprimirQr,
-    },
+  mesa: mesaSelecionada,
+  ref: qrRef,
+  abrir: abrirQr,
+  fechar: fecharQr,
+  baixar: baixarQr,
+  imprimir: imprimirQr,
+  excluir,
+},
   };
 }

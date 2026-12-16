@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { API } from "../../api";
 import { useAviso } from "../../components/AvisoContext";
+import { excluirComDependencias } from "../../utils/adiministracao/excluirComDependencias.utils";
 import {
   centavosParaTexto,
   PAGE_SIZE,
@@ -144,17 +145,18 @@ export function useProdutosECategorias() {
   async function excluirProduto() {
     if (!produtoEditando) return;
     const ok = await confirmar(
-      `Remover "${produtoEditando.nome}" do cardápio? Os pedidos antigos serão mantidos.`,
+      `Excluir "${produtoEditando.nome}"? Se houver pedidos vinculados, você poderá revisar os pedidos e itens que também serão apagados.`,
       { perigo: true, textoConfirmar: "Excluir" },
     );
     if (!ok) return;
 
     try {
       setLoading(true);
-      const response = await fetch(`${API}/produtos/${produtoEditando.id}`, {
-        method: "DELETE",
-        credentials: "include",
-      });
+      const response = await excluirComDependencias(
+        `${API}/produtos/${produtoEditando.id}`,
+        confirmar,
+      );
+      if (!response) return;
 
       if (response.ok) {
         fecharProduto();
@@ -228,20 +230,18 @@ export function useProdutosECategorias() {
   async function excluirCategoria() {
     if (!categoriaEditando) return;
     const ok = await confirmar(
-      `Excluir a categoria "${categoriaEditando.nome}"?`,
+      `Excluir a categoria "${categoriaEditando.nome}"? Se houver produtos, pedidos ou itens vinculados, você poderá revisar os dados que também serão apagados.`,
       { perigo: true, textoConfirmar: "Excluir" },
     );
     if (!ok) return;
 
     try {
       setLoading(true);
-      const response = await fetch(
+      const response = await excluirComDependencias(
         `${API}/categorias/${categoriaEditando.id}`,
-        {
-          method: "DELETE",
-          credentials: "include",
-        },
+        confirmar,
       );
+      if (!response) return;
 
       if (response.ok) {
         fecharCategoria();
