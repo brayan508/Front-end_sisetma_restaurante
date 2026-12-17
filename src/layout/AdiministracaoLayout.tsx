@@ -51,7 +51,7 @@ export const AdminLayout = () => {
   }
 
   return (
-    <div className="min-h-dvh bg-gray-100 lg:flex">
+    <div className="h-dvh overflow-hidden bg-gray-100 lg:flex">
       
       {open && (
         <div
@@ -109,7 +109,7 @@ export const AdminLayout = () => {
       </aside>
 
       
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         {/* Topo (aparece no celular) */}
         <header className="flex h-14 items-center gap-3 bg-white px-4 shadow-sm lg:hidden">
           <button
@@ -122,7 +122,7 @@ export const AdminLayout = () => {
           <span className="font-semibold text-gray-900">Meu Cardapio</span>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6">
+        <main className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-4 sm:p-6">
           <Outlet />
         </main>
       </div>

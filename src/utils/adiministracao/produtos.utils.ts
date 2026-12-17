@@ -5,6 +5,7 @@ export type Produto = {
   nome: string;
   descricao: string | null;
   precoCentavos: number;
+  imagemUrl: string | null;
   ativo: boolean;
   categoriaId: number;
   categoriaNome: string;

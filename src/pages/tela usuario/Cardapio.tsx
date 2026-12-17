@@ -1,53 +1,113 @@
+
 import { Camera, Clock, MapPin, Plus, QrCode } from "lucide-react";
 import Modal from "../../components/ModalBasico";
 import LeitorQr from "../../components/LeitorQr";
 import { useCardapio } from "../../controller/cliente/cardapioCliente.controller";
 import { formatarPreco } from "../../utils/cliente/cardapio.utils";
+import { urlImagem } from "../../utils/adiministracao/configuracoes.utils";
 
 const Cardapio = () => {
   const {
-    nomeLoja, numeroMesa, categorias, status, semSessao, adicionar, qr,
+    nomeLoja,
+    fotoPerfilUrl,
+    fotoCapaUrl,
+    numeroMesa,
+    categorias,
+    status,
+    semSessao,
+    adicionar,
+    qr,
   } = useCardapio();
+
+  const capa = urlImagem(fotoCapaUrl);
+  const fotoPerfil = urlImagem(fotoPerfilUrl);
 
   return (
     <div className="px-4 pb-10">
-      {/* Logo e nome do estabelecimento */}
-      <div className="flex flex-col items-center py-5">
-        <div className="flex h-28 w-28 items-center justify-center rounded-full bg-white text-3xl font-bold text-indigo-600 shadow-md">
-          Logo
+
+      {/* Capa, foto de perfil e nome do estabelecimento */}
+      <div className="pb-1">
+
+        {/* Foto de capa */}
+        <div className="relative -mx-4 h-36 w-[calc(100%+2rem)] overflow-hidden bg-gradient-to-br from-indigo-100 to-slate-200">
+          {capa && (
+            <img
+              src={capa}
+              alt={`Capa de ${nomeLoja}`}
+              className="h-full w-full object-cover"
+            />
+          )}
         </div>
 
-        <h1 className="mt-3 max-w-full truncate text-center text-xl font-bold text-gray-900">
-          {nomeLoja || "\u00A0"}
-        </h1>
-        {numeroMesa !== null && (
-          <p className="text-sm text-gray-500">Mesa {numeroMesa}</p>
-        )}
+        {/* Foto de perfil sobreposta à capa */}
+        <div className="relative z-10 -mt-11 mx-auto flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-white text-3xl font-bold text-indigo-600 shadow-md">
+          {fotoPerfil ? (
+            <img
+              src={fotoPerfil}
+              alt={`Foto de ${nomeLoja}`}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <span>
+              {nomeLoja.trim().charAt(0).toUpperCase() || "Logo"}
+            </span>
+          )}
+        </div>
+
+        {/* Nome e mesa */}
+        <div className="mt-1 text-center">
+          <h1 className="max-w-full truncate text-xl font-bold text-gray-900">
+            {nomeLoja || "\u00A0"}
+          </h1>
+
+          {numeroMesa !== null && (
+            <p className="text-sm text-gray-500">
+              Mesa {numeroMesa}
+            </p>
+          )}
+        </div>
       </div>
-      {/* so teste de deploy para mudar depois  */}
-        
-      {/* Informações */}
-      <div className="grid grid-cols-2 gap-3 rounded-xl bg-white p-4 shadow-sm">
+
+      {/* Informações de funcionamento e localização */}
+      <div className="mt-3 grid grid-cols-2 gap-3 rounded-xl bg-white p-3 shadow-sm">
+
+        {/* Horário */}
         <div className="flex items-start gap-2">
           <Clock size={20} className="mt-0.5 shrink-0 text-gray-500" />
+
           <div>
-            <p className="text-sm font-semibold text-green-600">Aberto agora</p>
-            <p className="text-xs text-gray-500">Até às 23:59</p>
+            <p className="text-sm font-semibold text-green-600">
+              Aberto agora
+            </p>
+            <p className="text-xs text-gray-500">
+              Até às 23:59
+            </p>
           </div>
         </div>
+
+        {/* Localização */}
         <div className="flex items-start gap-2">
           <MapPin size={20} className="mt-0.5 shrink-0 text-gray-500" />
+
           <div>
-            <p className="text-sm font-semibold text-gray-900">Bairro</p>
-            <p className="text-xs text-gray-500">Cidade, UF</p>
+            <p className="text-sm font-semibold text-gray-900">
+              Bairro
+            </p>
+            <p className="text-xs text-gray-500">
+              Cidade, UF
+            </p>
           </div>
         </div>
+
       </div>
 
       {/* Cardápio por categoria */}
       <div className="mt-6 space-y-6">
+
         {status === "loading" && (
-          <p className="text-center text-sm text-gray-500">Carregando...</p>
+          <p className="text-center text-sm text-gray-500">
+            Carregando...
+          </p>
         )}
 
         {status === "erro" && !semSessao && (
@@ -64,23 +124,36 @@ const Cardapio = () => {
 
         {categorias.map((categoria) => (
           <section key={categoria.id}>
+
             <h2 className="mb-2 text-lg font-bold text-gray-900">
               {categoria.nome}
             </h2>
 
             <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+
               {categoria.produtos.map((produto) => (
                 <article
                   key={produto.id}
                   className="w-40 shrink-0 snap-start overflow-hidden rounded-xl bg-white shadow-sm"
                 >
-                  {/* Espaço da foto (ainda não temos upload de imagem) */}
-                  <div className="h-24 bg-gray-200" />
+
+                  <div className="h-24 bg-gray-200">
+                    {produto.imagemUrl && (
+                      <img
+                        src={urlImagem(produto.imagemUrl) ?? undefined}
+                        alt={produto.nome}
+                        loading="lazy"
+                        className="h-full w-full object-cover"
+                      />
+                    )}
+                  </div>
 
                   <div className="p-3">
+
                     <h3 className="line-clamp-2 text-sm font-semibold text-gray-900">
                       {produto.nome}
                     </h3>
+
                     {produto.descricao && (
                       <p className="mt-0.5 line-clamp-2 text-xs text-gray-500">
                         {produto.descricao}
@@ -88,9 +161,11 @@ const Cardapio = () => {
                     )}
 
                     <div className="mt-2 flex items-center justify-between">
+
                       <p className="text-sm font-bold text-indigo-600">
                         {formatarPreco(produto.precoCentavos)}
                       </p>
+
                       <button
                         type="button"
                         aria-label={`Adicionar ${produto.nome}`}
@@ -105,21 +180,29 @@ const Cardapio = () => {
                       >
                         <Plus size={16} />
                       </button>
+
                     </div>
                   </div>
                 </article>
               ))}
+
             </div>
           </section>
         ))}
       </div>
 
       {/* Sem sessão: pede para escanear o QR code */}
-      <Modal open={semSessao} onClose={() => {}} title="Escaneie o QR code">
+      <Modal
+        open={semSessao}
+        onClose={() => {}}
+        title="Escaneie o QR code"
+      >
         <div className="text-center text-sm text-gray-600">
+
           {qr.lendo ? (
             <>
               <LeitorQr onLido={qr.aoLer} />
+
               <button
                 type="button"
                 onClick={qr.cancelar}
@@ -130,11 +213,16 @@ const Cardapio = () => {
             </>
           ) : (
             <>
-              <QrCode size={48} className="mx-auto mb-3 text-indigo-600" />
+              <QrCode
+                size={48}
+                className="mx-auto mb-3 text-indigo-600"
+              />
+
               <p>
                 Para ver o cardápio e fazer pedidos, escaneie o QR code da sua
                 mesa.
               </p>
+
               <button
                 type="button"
                 onClick={qr.iniciar}
@@ -145,8 +233,10 @@ const Cardapio = () => {
               </button>
             </>
           )}
+
         </div>
       </Modal>
+
     </div>
   );
 };

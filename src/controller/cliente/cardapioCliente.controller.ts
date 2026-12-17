@@ -10,6 +10,8 @@ export function useCardapio() {
   const { adicionar } = useCarrinho();
 
   const [nomeLoja, setNomeLoja] = useState("");
+  const [fotoPerfilUrl, setFotoPerfilUrl] = useState<string | null>(null);
+  const [fotoCapaUrl, setFotoCapaUrl] = useState<string | null>(null);
   const [numeroMesa, setNumeroMesa] = useState<number | null>(null);
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [status, setStatus] = useState<StatusCardapio>("loading");
@@ -45,6 +47,8 @@ export function useCardapio() {
           );
         }
         setNomeLoja(data.estabelecimento.nome);
+        setFotoPerfilUrl(data.estabelecimento.fotoPerfilUrl ?? null);
+        setFotoCapaUrl(data.estabelecimento.fotoCapaUrl ?? null);
         setNumeroMesa(data.mesa.numero);
         setCategorias(data.categorias);
         setStatus("ok");
@@ -75,6 +79,8 @@ export function useCardapio() {
 
   return {
     nomeLoja,
+    fotoPerfilUrl,
+    fotoCapaUrl,
     numeroMesa,
     categorias,
     status,

@@ -7,12 +7,13 @@ export type Mesa = {
 export const PAGE_SIZE = 5;
 
 // Endereço que o QR abre quando o cliente escaneia.
-// Ajuste para a rota real do cardápio público.
+const origemQrConfigurada = import.meta.env.VITE_PUBLIC_APP_URL?.trim().replace(/\/+$/, "");
+
 export function urlDaMesa(mesa: Mesa) {
   const hostLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-  const origemPublica = hostLocal
-    ? `${window.location.protocol}//192.168.1.3:5173`
-    : window.location.origin;
+  const origemPublica = origemQrConfigurada || (hostLocal
+    ? `${window.location.protocol}//192.168.1.2:5173`
+    : window.location.origin);
 
   return `${origemPublica}/cardapio/mesa/${encodeURIComponent(mesa.token)}`;
 }

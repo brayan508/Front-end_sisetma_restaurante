@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { API } from "../../api";
 import { useAviso } from "../../components/AvisoContext";
 import { excluirComDependencias } from "../../utils/adiministracao/excluirComDependencias.utils";
@@ -28,6 +28,7 @@ export function useProdutosECategorias() {
   const [descricao, setDescricao] = useState("");
   const [preco, setPreco] = useState("");
   const [categoriaId, setCategoriaId] = useState("");
+  const [imagem, setImagem] = useState<File | null>(null);
 
   // categoria
   const [openCategoria, setOpenCategoria] = useState(false);
@@ -73,6 +74,7 @@ export function useProdutosECategorias() {
 
   // ---------- produto ----------
   function abrirNovoProduto() {
+    setImagem(null);
     setOpenProduto(true);
   }
 
@@ -82,6 +84,7 @@ export function useProdutosECategorias() {
     setDescricao(p.descricao ?? "");
     setPreco(centavosParaTexto(p.precoCentavos));
     setCategoriaId(String(p.categoriaId));
+    setImagem(null);
     setOpenProduto(true);
   }
 
@@ -92,6 +95,7 @@ export function useProdutosECategorias() {
     setDescricao("");
     setPreco("");
     setCategoriaId("");
+    setImagem(null);
   }
 
   async function salvarProduto(event: FormEvent<HTMLFormElement>) {
@@ -107,6 +111,14 @@ export function useProdutosECategorias() {
       await avisar("Informe um preço válido, por exemplo 12,90.", "Atenção");
       return;
     }
+    if (imagem && !["image/jpeg", "image/png", "image/webp"].includes(imagem.type)) {
+      await avisar("Use uma imagem JPG, PNG ou WebP.", "Atenção");
+      return;
+    }
+    if (imagem && imagem.size > 2 * 1024 * 1024) {
+      await avisar("A imagem deve ter no máximo 2 MB.", "Atenção");
+      return;
+    }
 
     const url = produtoEditando
       ? `${API}/produtos/${produtoEditando.id}`
@@ -115,16 +127,17 @@ export function useProdutosECategorias() {
 
     try {
       setLoading(true);
+      const dados = new FormData();
+      dados.append("nome", nome.trim());
+      dados.append("descricao", descricao.trim());
+      dados.append("precoCentavos", String(precoCentavos));
+      dados.append("categoriaId", categoriaId);
+      if (imagem) dados.append("imagem", imagem);
+
       const response = await fetch(url, {
         method,
-        headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({
-          nome: nome.trim(),
-          descricao: descricao.trim(),
-          precoCentavos,
-          categoriaId: Number(categoriaId),
-        }),
+        body: dados,
       });
 
       if (response.status === 200 || response.status === 201) {
@@ -280,6 +293,8 @@ export function useProdutosECategorias() {
         setPreco,
         categoriaId,
         setCategoriaId,
+        imagem,
+        setImagem: (event: ChangeEvent<HTMLInputElement>) => setImagem(event.target.files?.[0] ?? null),
       },
       abrirNovo: abrirNovoProduto,
       abrirEdicao: abrirEdicaoProduto,

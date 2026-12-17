@@ -4,6 +4,7 @@ import Modal from "../../components/ModalBasico";
 import Paginacao from "../../components/Paginacao";
 import { useProdutosECategorias } from "../../controller/adiministracao/cardapio.controller";
 import { formatarPreco } from "../../utils/adiministracao/produtos.utils";
+import { urlImagem } from "../../utils/adiministracao/configuracoes.utils";
 
 const inputClass =
   "h-11 w-full rounded-lg border border-gray-300 px-3 text-base outline-none transition focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/20";
@@ -240,6 +241,29 @@ const ProdutosEcategorias = () => {
                 onChange={(e) => form.setDescricao(e.target.value)}
                 className="w-full rounded-lg border border-gray-300 px-3 py-2 text-base transition outline-none focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/20"
               />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <label htmlFor="prod-imagem" className={labelClass}>
+                Foto do produto (opcional)
+              </label>
+              {form.imagem ? (
+                <p className="text-sm text-gray-600">{form.imagem.name}</p>
+              ) : produto.editando?.imagemUrl ? (
+                <img
+                  src={urlImagem(produto.editando.imagemUrl) ?? undefined}
+                  alt={`Foto de ${produto.editando.nome}`}
+                  className="h-24 w-32 rounded-lg object-cover"
+                />
+              ) : null}
+              <input
+                id="prod-imagem"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={form.setImagem}
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 file:mr-3 file:rounded-md file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100"
+              />
+              <p className="text-xs text-gray-500">JPG, PNG ou WebP, até 2 MB.</p>
             </div>
 
             <div className="mt-2 flex items-center justify-between gap-2">

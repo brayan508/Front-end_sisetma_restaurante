@@ -3,6 +3,7 @@ export type Produto = {
   nome: string;
   descricao: string | null;
   precoCentavos: number;
+  imagemUrl: string | null;
 };
 
 export type Categoria = {
