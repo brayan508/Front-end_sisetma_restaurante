@@ -1,5 +1,6 @@
 ﻿import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router";
+import { useEffect } from "react";
 import {
   LayoutDashboard,
   UtensilsCrossed,
@@ -36,7 +37,17 @@ function getUser(): { name?: string; email?: string } | null {
 export const AdminLayout = () => {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const user = getUser();
+  const [user, setUser] = useState(getUser);
+
+  useEffect(() => {
+    const atualizarUsuario = () => setUser(getUser());
+    window.addEventListener("user-profile-updated", atualizarUsuario);
+    window.addEventListener("storage", atualizarUsuario);
+    return () => {
+      window.removeEventListener("user-profile-updated", atualizarUsuario);
+      window.removeEventListener("storage", atualizarUsuario);
+    };
+  }, []);
 
   async function handleLogout() {
     try {

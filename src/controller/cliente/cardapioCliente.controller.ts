@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { API } from "../../api";
 import { useAviso } from "../../components/AvisoContext";
 import { useCarrinho } from "../../contexts/CarrinhoContext";
-import { caminhoDaMesa, type Categoria, type StatusCardapio } from "../../utils/cliente/cardapio.utils";
+import { caminhoDaMesa, estabelecimentoAbertoAgora, type Categoria, type StatusCardapio } from "../../utils/cliente/cardapio.utils";
 
 
 export function useCardapio() {
@@ -12,11 +12,21 @@ export function useCardapio() {
   const [nomeLoja, setNomeLoja] = useState("");
   const [fotoPerfilUrl, setFotoPerfilUrl] = useState<string | null>(null);
   const [fotoCapaUrl, setFotoCapaUrl] = useState<string | null>(null);
+  const [cidade, setCidade] = useState("");
+  const [estado, setEstado] = useState("");
+  const [horarioAbertura, setHorarioAbertura] = useState("");
+  const [horarioFechamento, setHorarioFechamento] = useState("");
+  const [minutoAtual, setMinutoAtual] = useState(() => Date.now());
   const [numeroMesa, setNumeroMesa] = useState<number | null>(null);
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [status, setStatus] = useState<StatusCardapio>("loading");
   const [semSessao, setSemSessao] = useState(false);
   const [lendo, setLendo] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setMinutoAtual(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   // ---------- carregamento ----------
   useEffect(() => {
@@ -49,6 +59,10 @@ export function useCardapio() {
         setNomeLoja(data.estabelecimento.nome);
         setFotoPerfilUrl(data.estabelecimento.fotoPerfilUrl ?? null);
         setFotoCapaUrl(data.estabelecimento.fotoCapaUrl ?? null);
+        setCidade(data.estabelecimento.cidade ?? "");
+        setEstado(data.estabelecimento.estado ?? "");
+        setHorarioAbertura(data.estabelecimento.horarioAbertura ?? "");
+        setHorarioFechamento(data.estabelecimento.horarioFechamento ?? "");
         setNumeroMesa(data.mesa.numero);
         setCategorias(data.categorias);
         setStatus("ok");
@@ -81,6 +95,15 @@ export function useCardapio() {
     nomeLoja,
     fotoPerfilUrl,
     fotoCapaUrl,
+    cidade,
+    estado,
+    horarioAbertura,
+    horarioFechamento,
+    abertoAgora: estabelecimentoAbertoAgora(
+      horarioAbertura,
+      horarioFechamento,
+      new Date(minutoAtual),
+    ),
     numeroMesa,
     categorias,
     status,

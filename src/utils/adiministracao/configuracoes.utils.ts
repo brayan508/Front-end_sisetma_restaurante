@@ -4,11 +4,21 @@ export type Configuracoes = {
   nome: string;
   email: string;
   telefone: string;
+  cidade: string;
+  estado: string;
+  horarioAbertura: string;
+  horarioFechamento: string;
   fotoPerfilUrl: string | null;
   fotoCapaUrl: string | null;
 };
 
 export type TipoFoto = "perfil" | "capa";
+
+export const ESTADOS_BR = [
+  "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS",
+  "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC",
+  "SP", "SE", "TO",
+];
 
 export const TAMANHO_MAX_FOTO = 2 * 1024 * 1024;
 export const TIPOS_ACEITOS = ["image/jpeg", "image/png", "image/webp"];

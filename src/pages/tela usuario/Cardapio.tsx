@@ -11,6 +11,11 @@ const Cardapio = () => {
     nomeLoja,
     fotoPerfilUrl,
     fotoCapaUrl,
+    cidade,
+    estado,
+    horarioAbertura,
+    horarioFechamento,
+    abertoAgora,
     numeroMesa,
     categorias,
     status,
@@ -21,6 +26,12 @@ const Cardapio = () => {
 
   const capa = urlImagem(fotoCapaUrl);
   const fotoPerfil = urlImagem(fotoPerfilUrl);
+  const localizacao = [cidade, estado].filter(Boolean).join(", ") || "Localização não informada";
+  const horario = horarioAbertura && horarioFechamento
+    ? horarioAbertura === horarioFechamento
+      ? "24 horas"
+      : `Das ${horarioAbertura} às ${horarioFechamento}`
+    : "Horário não informado";
 
   return (
     <div className="px-4 pb-10">
@@ -76,11 +87,11 @@ const Cardapio = () => {
           <Clock size={20} className="mt-0.5 shrink-0 text-gray-500" />
 
           <div>
-            <p className="text-sm font-semibold text-green-600">
-              Aberto agora
+            <p className={`text-sm font-semibold ${abertoAgora === null ? "text-gray-700" : abertoAgora ? "text-green-600" : "text-red-600"}`}>
+              {abertoAgora === null ? "Horário" : abertoAgora ? "Aberto agora" : "Fechado agora"}
             </p>
             <p className="text-xs text-gray-500">
-              Até às 23:59
+              {horario}
             </p>
           </div>
         </div>
@@ -91,10 +102,10 @@ const Cardapio = () => {
 
           <div>
             <p className="text-sm font-semibold text-gray-900">
-              Bairro
+              Localização
             </p>
             <p className="text-xs text-gray-500">
-              Cidade, UF
+              {localizacao}
             </p>
           </div>
         </div>

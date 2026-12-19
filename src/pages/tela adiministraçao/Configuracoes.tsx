@@ -1,6 +1,7 @@
 import { Camera, Trash2, User } from "lucide-react";
+import Modal from "../../components/ModalBasico";
 import { useConfiguracoes } from "../../controller/adiministracao/configuracoes.controller";
-import { urlImagem } from "../../utils/adiministracao/configuracoes.utils";
+import { ESTADOS_BR, urlImagem } from "../../utils/adiministracao/configuracoes.utils";
 
 const inputClass =
   "h-11 w-full rounded-lg border border-gray-300 px-3 text-base outline-none transition focus:border-indigo-600 focus:ring-4 focus:ring-indigo-600/20";
@@ -9,7 +10,7 @@ const botaoPrimario =
   "h-11 rounded-lg bg-indigo-600 px-4 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-70";
 
 const Configuracoes = () => {
-  const { dados, carregando, salvando, perfil, emailForm, senhaForm, fotos } =
+  const { dados, carregando, salvando, perfil, emailForm, senhaForm, fotos, conta } =
     useConfiguracoes();
 
   if (carregando) {
@@ -88,6 +89,34 @@ const Configuracoes = () => {
             value={perfil.telefone} onChange={(e) => perfil.setTelefone(e.target.value)} className={inputClass} />
         </div>
 
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_9rem]">
+          <div className="flex flex-col">
+            <label htmlFor="cfg-cidade" className={labelClass}>Cidade</label>
+            <input id="cfg-cidade" type="text" maxLength={100} placeholder="Ex.: São Paulo"
+              value={perfil.cidade} onChange={(e) => perfil.setCidade(e.target.value)} className={inputClass} />
+          </div>
+          <div className="flex flex-col">
+            <label htmlFor="cfg-estado" className={labelClass}>Estado (UF)</label>
+            <select id="cfg-estado" value={perfil.estado} onChange={(e) => perfil.setEstado(e.target.value)} className={inputClass}>
+              <option value="">Selecione</option>
+              {ESTADOS_BR.map((uf) => <option key={uf} value={uf}>{uf}</option>)}
+            </select>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="flex flex-col">
+            <label htmlFor="cfg-horario-abertura" className={labelClass}>Abre às</label>
+            <input id="cfg-horario-abertura" type="time" value={perfil.horarioAbertura}
+              onChange={(e) => perfil.setHorarioAbertura(e.target.value)} className={inputClass} />
+          </div>
+          <div className="flex flex-col">
+            <label htmlFor="cfg-horario-fechamento" className={labelClass}>Fecha às</label>
+            <input id="cfg-horario-fechamento" type="time" value={perfil.horarioFechamento}
+              onChange={(e) => perfil.setHorarioFechamento(e.target.value)} className={inputClass} />
+          </div>
+        </div>
+
         <div className="flex justify-end">
           <button type="submit" disabled={salvando === "perfil"} className={botaoPrimario}>
             {salvando === "perfil" ? "Salvando..." : "Salvar"}
@@ -147,6 +176,60 @@ const Configuracoes = () => {
           </button>
         </div>
       </form>
+
+      <section className="mt-6 rounded-xl border border-red-200 bg-white p-5 shadow-sm">
+        <h2 className="text-lg font-bold text-gray-900">Excluir conta</h2>
+        <p className="mt-1 text-sm text-gray-600">
+          Exclui permanentemente o estabelecimento, funcionários, mesas, produtos, categorias, pedidos e imagens.
+        </p>
+        <button
+          type="button"
+          onClick={conta.abrirExclusao}
+          className="mt-4 h-11 rounded-lg bg-red-600 px-4 text-sm font-semibold text-white transition hover:bg-red-700"
+        >
+          Excluir conta
+        </button>
+      </section>
+
+      <Modal
+        open={conta.exclusaoAberta}
+        onClose={conta.fecharExclusao}
+        title="Excluir conta permanentemente"
+      >
+        <form onSubmit={conta.excluir} className="flex flex-col gap-4">
+          <p className="text-sm text-gray-600">
+            Essa ação apagará todos os dados do estabelecimento, incluindo o histórico de pedidos, e não pode ser desfeita. Confirme com sua senha atual.
+          </p>
+          <div className="flex flex-col">
+            <label htmlFor="cfg-excluir-senha" className={labelClass}>Senha atual</label>
+            <input
+              id="cfg-excluir-senha"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={conta.senha}
+              onChange={(e) => conta.setSenha(e.target.value)}
+              className={inputClass}
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={conta.fecharExclusao}
+              className="h-11 rounded-lg px-4 text-sm font-semibold text-gray-700 transition hover:bg-gray-100"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              disabled={salvando === "conta"}
+              className="h-11 rounded-lg bg-red-600 px-4 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-70"
+            >
+              {salvando === "conta" ? "Excluindo..." : "Excluir permanentemente"}
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };
